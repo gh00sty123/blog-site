@@ -30,7 +30,7 @@ The app starts with demo content so the product can be reviewed before a Supabas
 5. Enable email/password or magic-link authentication in Supabase Auth.
 6. Create the first user, then add that user to `workspace_members` with the `owner` role.
 
-The schema includes workspace membership, articles, categories, ad networks, ad placements, revenue entries, and an audit log. Row Level Security ensures a partner only sees records belonging to a workspace they belong to.
+The schema includes workspace membership, articles, categories, ad networks, ad placements, immutable ad slot versions, impression events, revenue entries, and an audit log. Replacing an ad creates a new `ad_slot_versions` row; the old code/link is retained and can be marked inactive without deleting it. Impression events point to the exact slot version that served them. Row Level Security ensures a partner only sees records belonging to a workspace they belong to.
 
 ## Production roadmap
 

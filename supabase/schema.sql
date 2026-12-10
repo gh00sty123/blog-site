@@ -97,6 +97,37 @@ create table public.audit_log (
   created_at timestamptz not null default now()
 );
 
+-- Immutable ad configuration history. Never overwrite an ad version;
+-- deactivate it and create a new version when a slot changes.
+create table public.ad_slot_versions (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  placement_id uuid not null references public.ad_placements(id) on delete restrict,
+  network_name text not null,
+  ad_type text not null,
+  code text,
+  link_url text,
+  status text not null default 'active' check (status in ('active', 'inactive', 'scheduled')),
+  valid_from timestamptz not null default now(),
+  valid_to timestamptz,
+  change_reason text,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table public.ad_impression_events (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  slot_version_id uuid not null references public.ad_slot_versions(id) on delete restrict,
+  page_path text not null,
+  article_id uuid references public.articles(id) on delete set null,
+  session_id text,
+  country_code text,
+  device_type text,
+  consent_given boolean not null default false,
+  occurred_at timestamptz not null default now()
+);
+
 create or replace function public.is_workspace_member(target_workspace uuid)
 returns boolean language sql security definer set search_path = public as $$
   select exists (
@@ -113,6 +144,8 @@ alter table public.ad_networks enable row level security;
 alter table public.ad_placements enable row level security;
 alter table public.revenue_entries enable row level security;
 alter table public.audit_log enable row level security;
+alter table public.ad_slot_versions enable row level security;
+alter table public.ad_impression_events enable row level security;
 
 create policy "members can view workspace" on public.workspaces for select using (public.is_workspace_member(id));
 create policy "members can view articles" on public.articles for select using (public.is_workspace_member(workspace_id));
@@ -122,3 +155,8 @@ create policy "members can manage ads" on public.ad_networks for all using (publ
 create policy "members can manage placements" on public.ad_placements for all using (public.is_workspace_member(workspace_id)) with check (public.is_workspace_member(workspace_id));
 create policy "members can manage revenue" on public.revenue_entries for all using (public.is_workspace_member(workspace_id)) with check (public.is_workspace_member(workspace_id));
 create policy "members can view audit log" on public.audit_log for select using (public.is_workspace_member(workspace_id));
+create policy "members can view ad slot history" on public.ad_slot_versions for select using (public.is_workspace_member(workspace_id));
+create policy "members can manage ad slot versions" on public.ad_slot_versions for insert with check (public.is_workspace_member(workspace_id));
+create policy "members can deactivate ad slot versions" on public.ad_slot_versions for update using (public.is_workspace_member(workspace_id)) with check (public.is_workspace_member(workspace_id));
+create policy "members can view impression events" on public.ad_impression_events for select using (public.is_workspace_member(workspace_id));
+create policy "members can record impression events" on public.ad_impression_events for insert with check (public.is_workspace_member(workspace_id));
