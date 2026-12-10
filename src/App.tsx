@@ -88,7 +88,7 @@ function App() {
         <div className="page-container">
           {view === 'overview' && <Overview onCreate={() => setShowArticle(true)} onViewRevenue={() => setView('revenue')} onViewArticles={() => setView('articles')} onSetup={() => setView('settings')} />}
           {view === 'articles' && <Articles onCreate={() => setShowArticle(true)} />}
-          {view === 'ads' && <AdsSlotManagerScheduled />}
+          {view === 'ads' && <AdsSlotManager />}
           {view === 'revenue' && <Revenue />}
           {view === 'settings' && <Settings />}
         </div>

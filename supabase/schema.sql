@@ -107,7 +107,7 @@ create table public.ad_slot_versions (
   ad_type text not null,
   code text,
   link_url text,
-  status text not null default 'active' check (status in ('active', 'inactive', 'scheduled')),
+  status text not null default 'active' check (status in ('active', 'inactive')),
   valid_from timestamptz not null default now(),
   valid_to timestamptz,
   change_reason text,
